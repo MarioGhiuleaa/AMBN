@@ -116,6 +116,7 @@ while (true) {
     Console.WriteLine("3. Actors");
     Console.WriteLine("4. Favorites");
     Console.WriteLine("5. Settings");
+    Console.WriteLine("6. People");
     Console.WriteLine("0. Exit");
 
     string usrInput = Console.ReadLine();
@@ -448,6 +449,83 @@ while (true) {
             {
                 Console.Clear();
             }
+        }
+
+    }
+    else if(usrInput == "6")
+    {
+        try
+        {
+            Console.Clear();
+            var allAccounts = Accounts.Find(_ => true).ToList();
+            Console.WriteLine("People");
+            Console.WriteLine("--------------");
+            for (int i = 0; i < allAccounts.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {allAccounts[i].Username}");
+            }
+            Console.WriteLine("0.back to options");
+            Console.WriteLine("Select a person: ");
+            string personchoice = Console.ReadLine();
+
+            if (int.TryParse(personchoice, out int personNumber) && personNumber >= 1 && personNumber <= allAccounts.Count)
+            {
+                var selectedPerson = allAccounts[personNumber - 1];
+                Console.Clear();
+
+                Console.WriteLine($"Username: {selectedPerson.Username}");
+                Console.WriteLine("----------------------");
+
+                Console.WriteLine("Liked Movies");
+                foreach(string movie in selectedPerson.LikedMovies)
+                {
+                    Console.WriteLine(movie);
+                }
+                Console.WriteLine("----------------------");
+                Console.WriteLine("Liked TV Shows: ");
+                foreach (string tvshow in selectedPerson.LikedTVshows) 
+                {
+                    Console.WriteLine(tvshow);
+                }
+
+                Console.WriteLine("----------------------");
+                Console.WriteLine("Liked Actors:");
+                foreach(string actor in selectedPerson.LikedActors)
+                {
+                    Console.WriteLine(actor);
+                }
+
+                Console.WriteLine("----------------------");
+                Console.WriteLine("1. Liked Person");
+                Console.WriteLine("0. Back");
+
+                string likePersonChoice = Console.ReadLine();
+
+                if (likePersonChoice == "1")
+                {
+                    var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+                    if (currentAccount.Username == selectedPerson.Username)
+                    {
+                        Console.WriteLine("You cannot like yourself");
+                    }
+                    else if(!currentAccount.LikedPeople.Contains(selectedPerson.Username))
+                    {
+                        currentAccount.LikedPeople.Add(selectedPerson.Username);
+                        Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+                        Console.WriteLine("You liked this person!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("You have already liked this person.");
+                    }
+                }
+                Console.WriteLine("Press any key to continue");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+        catch (Exception ex) {
+            Console.WriteLine("an error occured while loading people:" + ex.Message);
         }
 
     }

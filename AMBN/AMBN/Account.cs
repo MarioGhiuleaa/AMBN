@@ -16,5 +16,6 @@ namespace AMBN
         public List<string> LikedMovies { get; set; } = new List<string>();
         public List<string> LikedTVshows { get; set; } = new List<string>();
         public List<string> LikedActors { get; set; } = new List<string>();
+        public List<string> LikedPeople { get; set; } = new List<string>();
     }
 }
