@@ -433,11 +433,196 @@ while (true) {
         if (!isAdmin)
         {
             Console.WriteLine("Access Denied. You do not have permission to access Settings.");
-            return;
+            Console.ReadKey();
+            continue;
         }
         else
         {
-            Console.WriteLine("You selected Settings.");
+            Console.Clear();
+            Console.WriteLine("Admin Settings");
+            Console.WriteLine("--------------------");
+            Console.WriteLine("1. Manage Movies");
+            Console.WriteLine("2. Manage Tv Shows");
+            Console.WriteLine("3. Manage Actors");
+            Console.WriteLine("0. Back");
+
+            string adminchoice = Console.ReadLine();
+
+            if (adminchoice == "1")
+            {
+                string movieChoice = "";
+                while (movieChoice != "0")
+                {
+                    Console.WriteLine("Manage Movies");
+                    Console.WriteLine("--------------------");
+                    Console.WriteLine("1. Create Movie");
+                    Console.WriteLine("2. View Movies");
+                    Console.WriteLine("3. Edit Movie");
+                    Console.WriteLine("4. Delete Movie");
+                    Console.WriteLine("0. Back");
+                    movieChoice = Console.ReadLine();
+
+                    if (movieChoice == "1")
+                    {
+                        try
+                        {
+                            Console.Clear();
+                            Movies newMovie = new Movies();
+
+                            Console.WriteLine("Enter Movie Title");
+                            newMovie.Title = Console.ReadLine();
+
+                            Console.WriteLine("Enter Release Year: ");
+                            newMovie.ReleaseYear = int.Parse(Console.ReadLine());
+
+                            Console.WriteLine("Enter Genre: ");
+                            newMovie.Genre = Console.ReadLine();
+
+                            Console.WriteLine("Enter Director: ");
+                            newMovie.Director = Console.ReadLine();
+
+                            Console.WriteLine("Enter Duration: ");
+                            newMovie.Duration = int.Parse(Console.ReadLine());
+
+                            db.GetMoviesCollection().InsertOne(newMovie);
+                            Console.WriteLine("Movie Created Succesfully");
+                        }catch (Exception ex) { Console.WriteLine("Error Creating movie:"+ex.Message); }
+                        Console.ReadKey();
+
+                    }
+                    else if (movieChoice == "2")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+                            Console.WriteLine("All Movies");
+                            Console.WriteLine("---------------");
+
+                            if (movies.Count == 0)
+                            {
+                                Console.WriteLine("No movies found.");
+                            }
+                            else
+                            {
+                                for (int i = 0; i < movies.Count; i++)
+                                {
+                                    Console.WriteLine($"{i + 1}. {movies[i].Title}");
+                                    Console.WriteLine($"   Release Year: {movies[i].ReleaseYear}");
+                                    Console.WriteLine($"   Genre: {movies[i].Genre}");
+                                    Console.WriteLine($"   Director: {movies[i].Director}");
+                                    Console.WriteLine($"   Duration: {movies[i].Duration} minutes");
+                                    Console.WriteLine("----------------");
+                                }
+                            }
+
+
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error viewing movies: " + ex.Message); }
+                        Console.WriteLine("Press any key to continue");
+                        Console.ReadKey();
+                    }
+                    else if (movieChoice == "3")
+                    {
+                        try
+                        {
+                            Console.Clear();
+                            var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+
+                            Console.WriteLine("Edit Movie");
+                            Console.WriteLine("----------------");
+
+                            for (int i = 0; i < movies.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}. {movies[i].Title}");
+                            }
+                            Console.WriteLine("0. Back");
+                            Console.WriteLine("Select a movie:");
+
+                            string choice = Console.ReadLine();
+
+                            if (int.TryParse(choice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
+                            {
+                                var selectedMovie = movies[movieNumber - 1];
+
+                                Console.WriteLine("Enter New Title: ");
+                                selectedMovie.Title = Console.ReadLine();
+
+                                Console.WriteLine("Enter new Release Year: ");
+                                selectedMovie.ReleaseYear = int.Parse(Console.ReadLine());
+
+                                Console.WriteLine("Enter new Genre: ");
+                                selectedMovie.Genre = Console.ReadLine();
+
+                                Console.WriteLine("Enter new Director: ");
+                                selectedMovie.Director = Console.ReadLine();
+
+                                Console.WriteLine("Enter new Duration: ");
+                                selectedMovie.Duration = int.Parse(Console.ReadLine());
+
+                                db.GetMoviesCollection().ReplaceOne(m => m.Id == selectedMovie.Id, selectedMovie);
+
+                                Console.WriteLine("Movie updated sucessfully!");
+                            }
+                            else if (choice != "0")
+                            {
+                                Console.WriteLine("Invalid movie selection");
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error editing movie: " + ex.Message); }
+                        Console.ReadKey();
+                    }
+                    else if (movieChoice == "4") {
+                        try
+                        {
+                            Console.Clear();
+
+                            var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+
+                            Console.WriteLine("Delete Movie");
+                            Console.WriteLine("----------------");
+
+                            for (int i = 0; i < movies.Count; i++) { 
+                                Console.WriteLine($"{i + 1}. {movies[i].Title}");
+                            }
+                            Console.WriteLine("0. Back");
+                            Console.WriteLine("Select a movie to delete:");
+
+                            string choice = Console.ReadLine();
+
+                            if(int.TryParse(choice, out int movieNumber)&& movieNumber >= 1 && movieNumber <= movies.Count)
+                            {
+                                var selectedMovie = movies[movieNumber - 1];
+
+                                Console.WriteLine($"Sre you sure you want to delete {selectedMovie.Title}?");
+                                Console.WriteLine("1. Yes");
+                                Console.WriteLine("2. No");
+
+                                string confirm = Console.ReadLine();
+
+                                if (confirm == "1")
+                                {
+
+
+                                    db.GetMoviesCollection().DeleteOne(m => m.Id == selectedMovie.Id);
+                                    Console.WriteLine("Movie deleted successfully!");
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Deletion cancelled.");
+                                }
+                            }
+                            else if (choice != "0")
+                            {
+                                Console.WriteLine("Invalid movie selection");
+                            }
+                        }
+                        catch(Exception ex) { Console.WriteLine("Erro deleting movie: "+ex.Message); }
+                        Console.ReadKey();
+                    }
+                }
+            }
         }
         string back = "";
 
