@@ -1,0 +1,464 @@
+﻿using AMBN;
+using MongoDB.Driver;
+
+Database db = new Database();
+var Accounts = db.GetAccountCollection();
+bool isAdmin = false;
+bool loggedin = false;
+string username = "";
+while (!loggedin)
+{
+
+    Console.WriteLine("Welcome to AMBN");
+    Console.WriteLine("-----------------");
+    Console.WriteLine("1. Login");
+    Console.WriteLine("2. Create Account");
+    Console.WriteLine("0. Exit");
+    string choice = Console.ReadLine();
+
+    if (choice == "1")
+    {
+        Console.Clear();
+        Console.WriteLine("Enter Username:");
+        username = Console.ReadLine().ToUpper();
+        Console.WriteLine("Enter Password:");
+        string password = Console.ReadLine();
+        var account = Accounts.Find(a => a.Username == username).FirstOrDefault();
+        if (account != null && BCrypt.Net.BCrypt.Verify(password, account.PasswordHash))
+        {
+            Console.WriteLine("Login successful!");
+            if (account.Role == "Admin")
+            {
+                isAdmin = true;
+            }
+            else
+            {
+                isAdmin = false;
+            }
+            loggedin = true;
+            Console.Clear();
+
+        }
+        else
+        {
+
+            Console.WriteLine("Invalid username or password. Please try again.");
+            Console.Clear();
+        }
+
+    }
+    else if (choice == "2") {
+        Console.Clear();
+        Console.WriteLine("Create Account");
+        Console.WriteLine("-------------------");
+        Console.WriteLine("1. User Account");
+        Console.WriteLine("2. Admin Account");
+        string accountType = Console.ReadLine();
+        string role = "";
+        if (accountType == "1")
+        {
+            role = "User";
+        }
+        else if (accountType == "2")
+        {
+            Console.WriteLine("Enter Admin Password:");
+            string adminPassword = Console.ReadLine();
+            if (adminPassword == "admin123")
+            {
+                role = "Admin";
+            }
+            else
+            {
+                Console.WriteLine("Invalid Admin Password. Account creation failed.");
+                continue;
+            }
+        
+        }
+        else
+        {
+            Console.WriteLine("Invalid option. Please try again.");
+            continue;
+        }
+        Console.WriteLine("Enter Username:");
+         username = Console.ReadLine().ToUpper();
+        var existingAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+        if (existingAccount != null)
+        {
+            Console.WriteLine("Username already exists. Please choose a different username.");
+            continue;
+        }
+        Console.WriteLine("Enter Password:");
+        string password = Console.ReadLine();
+
+        Account newAccount = new Account
+        {
+            Username = username,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            Role = role
+        };
+        Accounts.InsertOne(newAccount);
+        Console.WriteLine("Account created successfully!");
+    }
+    else if (choice == "0")
+    {
+        return;
+    }
+    else
+    {
+        Console.WriteLine("Invalid option. Please try again.");
+    }
+}
+while (true) {
+    Console.Clear();
+    Console.WriteLine("Please select an option:");
+    Console.WriteLine("1. Movie");
+    Console.WriteLine("2. TV Show");
+    Console.WriteLine("3. Actors");
+    Console.WriteLine("4. Favorites");
+    Console.WriteLine("5. Settings");
+    Console.WriteLine("0. Exit");
+
+    string usrInput = Console.ReadLine();
+
+    if (usrInput == "1")
+    {
+        Console.Clear();
+        var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+        Console.WriteLine("Movies");
+        Console.WriteLine("-----------------");
+
+        for (int i = 0; i < movies.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {movies[i].Title}");
+        }
+        Console.WriteLine("0. Back to options");
+        Console.WriteLine("Select a movie: ");
+        string moviechoice = Console.ReadLine();
+        if (moviechoice == "0")
+        {
+            Console.Clear();
+            continue;
+        }
+        if (int.TryParse(moviechoice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
+        {
+            var selectedMovie = movies[movieNumber - 1];
+            Console.Clear();
+            selectedMovie.DisplayInfo();
+            Console.WriteLine($"Director: {selectedMovie.Director}");
+            Console.WriteLine($"Duration: {selectedMovie.Duration} minutes");
+
+            Console.WriteLine("------------");
+            Console.WriteLine("1. Like Movie");
+            Console.WriteLine("2. See Actors");
+            Console.WriteLine("0. Back");
+            string likeChoice = Console.ReadLine();
+
+            if (likeChoice == "1")
+            {
+                var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+                if (!currentAccount.LikedMovies.Contains(selectedMovie.Title))
+                {
+                    currentAccount.LikedMovies.Add(selectedMovie.Title);
+                    Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+                    Console.WriteLine("Movie Added to your liked movies!");
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.WriteLine("You have already liked this movie.");
+                    Console.Clear();
+                }
+
+            }
+            else if (likeChoice == "2") { 
+                Console.Clear();
+                var actors = db.GetActorsCollection().Find(a => a.Roles.Any(r => r.EntertainmentTitle == selectedMovie.Title)).ToList();
+                Console.WriteLine($"Actors in {selectedMovie.Title}:");
+                Console.WriteLine("-----------------");
+                if (actors.Count == 0)
+                {
+                    Console.WriteLine("No actors found for this movie.");
+                }
+                else
+                {
+                    for (int i = 0; i < actors.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {actors[i].Name}");
+                    }
+                }
+                Console.WriteLine("0. Back to options");
+                Console.WriteLine("Select an Actor: ");
+                string actorChoice = Console.ReadLine();
+                if (int.TryParse(actorChoice, out int actorNumber) && actorNumber >= 1 && actorNumber <= actors.Count)
+                {
+                    var selectedActor = actors[actorNumber - 1];
+                    Console.Clear();
+                    selectedActor.DisplayInfo();
+
+                    Console.WriteLine("--------");
+                    Console.WriteLine("1. Like Actor");
+                    Console.WriteLine("0. Back");
+
+                    string actorLikeChoice = Console.ReadLine();
+
+                    if (actorLikeChoice == "1")
+                    {
+                        var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+                        if (!currentAccount.LikedActors.Contains(selectedActor.Name))
+                        {
+                            currentAccount.LikedActors.Add(selectedActor.Name);
+                            Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+                            Console.WriteLine("Actor Added to your liked actors!");
+                            Console.Clear();
+                        }
+                        else
+                        {
+                            Console.WriteLine("You have already liked this actor.");
+                            Console.Clear();
+                        }
+                    }
+                    else
+                    {
+                        Console.Clear();
+                        continue;
+                    }
+                }
+            }
+        }
+    }
+    else if (usrInput == "2")
+    {
+        Console.Clear();
+        var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+        Console.WriteLine("TV Shows");
+        Console.WriteLine("-------------");
+
+        for (int i = 0; i < tvshows.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+        }
+
+        Console.WriteLine("0. Back to options");
+        Console.WriteLine("Select a TV Show: ");
+        string tvshowchoice = Console.ReadLine();
+        if (int.TryParse(tvshowchoice, out int tvshowNumber) && tvshowNumber >= 1 && tvshowNumber <= tvshows.Count)
+        {
+            var selectedTVshow = tvshows[tvshowNumber - 1];
+            Console.Clear();
+            selectedTVshow.DisplayInfo();
+
+            Console.WriteLine("--------");
+            Console.WriteLine("1. Like TV Show");
+            Console.WriteLine("2. See Actors");
+            Console.WriteLine("0. Back");
+
+            string LikeChoice = Console.ReadLine();
+            
+            if(LikeChoice == "1")
+            {
+                var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+
+                if (!currentAccount.LikedTVshows.Contains(selectedTVshow.Title))
+                {
+                    currentAccount.LikedTVshows.Add(selectedTVshow.Title);
+                    Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+
+                    Console.WriteLine("TV Show Added to your Favorites!");
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.WriteLine("You have already liked this TV Show.");
+                    Console.Clear();
+                }
+            }
+            else if (LikeChoice == "2")
+            {
+                Console.Clear();
+                var actors = db.GetActorsCollection().Find(a => a.Roles.Any(r => r.EntertainmentTitle == selectedTVshow.Title)).ToList();
+                Console.WriteLine($"Actors in {selectedTVshow.Title}:");
+                Console.WriteLine("-----------------");
+                if (actors.Count == 0)
+                {
+                    Console.WriteLine("No actors found for this TV Show.");
+                }
+                else
+                {
+                    for (int i = 0; i < actors.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {actors[i].Name}");
+                    }
+                }
+                Console.WriteLine("0. Back to options");
+                Console.WriteLine("Select an Actor: ");
+                string actorChoice = Console.ReadLine();
+                if (int.TryParse(actorChoice, out int actorNumber) && actorNumber >= 1 && actorNumber <= actors.Count)
+                {
+                    var selectedActor = actors[actorNumber - 1];
+                    Console.Clear();
+                    selectedActor.DisplayInfo();
+                    Console.WriteLine("--------");
+                    Console.WriteLine("1. Like Actor");
+                    Console.WriteLine("0. Back");
+                    string actorLikeChoice = Console.ReadLine();
+                    if (actorLikeChoice == "1")
+                    {
+                        var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+                        if (!currentAccount.LikedActors.Contains(selectedActor.Name))
+                        {
+                            currentAccount.LikedActors.Add(selectedActor.Name);
+                            Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+                            Console.WriteLine("Actor Added to your liked actors!");
+                            Console.Clear();
+                        }
+                        else
+                        {
+                            Console.WriteLine("You have already liked this actor.");
+                            Console.Clear();
+                        }
+                    }
+                    else
+                    {
+                        Console.Clear();
+                        continue;
+                    }
+                }
+            }
+            else
+            {
+                Console.Clear();
+                continue;
+            }
+        }
+    }
+    else if (usrInput == "3")
+    {
+        Console.Clear();
+        var actors = db.GetActorsCollection().Find(_ => true).ToList();
+        Console.WriteLine("Actors");
+        Console.WriteLine("--------------");
+        for (int i = 0; i < actors.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {actors[i].Name}");
+        }
+        Console.WriteLine("0. Back to options");
+        Console.WriteLine("Select an Actor: ");
+
+        string LikedChoice = Console.ReadLine();
+
+        if (int.TryParse(LikedChoice, out int actorNumber) && actorNumber >= 1 && actorNumber <= actors.Count)
+        {
+            var selectedActor = actors[actorNumber - 1];
+            Console.Clear();
+            selectedActor.DisplayInfo();
+            Console.WriteLine("------------");
+            Console.WriteLine("1. Like Actor");
+            Console.WriteLine("0. Back");
+            string likechoice = Console.ReadLine();
+            if (likechoice == "0")
+            {
+                Console.Clear();
+                continue;
+            }
+
+            if (likechoice == "1")
+            {
+                var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+                if (!currentAccount.LikedActors.Contains(selectedActor.Name))
+                {
+                    currentAccount.LikedActors.Add(selectedActor.Name);
+                    Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
+                    Console.WriteLine("Actor Added to your liked actors!");
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.WriteLine("You have already liked this actor.");
+                    Console.Clear();
+                }
+            }
+
+        }
+        else if (LikedChoice == "0")
+        {
+            Console.Clear();
+            continue;
+        }
+
+
+
+    }
+    else if (usrInput == "4")
+    {
+        Console.Clear();
+        var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
+        Console.WriteLine("Your Liked Movies:");
+        Console.WriteLine("-----------------");
+        foreach (string likedMovie in currentAccount.LikedMovies)
+        {
+            Console.WriteLine(likedMovie);
+        }
+
+        Console.WriteLine("-----------------");
+        Console.WriteLine("Your Liked TV Shows:");
+        foreach (string LikedTVshows in currentAccount.LikedTVshows)
+        {
+            Console.WriteLine(LikedTVshows);
+        }
+        Console.WriteLine("-----------------");
+        Console.WriteLine("Your Liked Actors:");
+        foreach (string likedActor in currentAccount.LikedActors)
+        {
+            Console.WriteLine(likedActor);
+        }
+        Console.WriteLine("-----------------");
+        Console.WriteLine("Press 0 to go back to the options.");
+
+        string back = "";
+
+        while (back != "0")
+        {
+            back = Console.ReadLine();
+            if (back == "0")
+            {
+                Console.Clear();
+            }
+        }
+
+
+    }
+    else if (usrInput == "5")
+    {
+        if (!isAdmin)
+        {
+            Console.WriteLine("Access Denied. You do not have permission to access Settings.");
+            return;
+        }
+        else
+        {
+            Console.WriteLine("You selected Settings.");
+        }
+        string back = "";
+
+        while (back != "0")
+        {
+            Console.WriteLine("Press 0 to go back to the options.");
+            back = Console.ReadLine();
+            if (back == "0")
+            {
+                Console.Clear();
+            }
+        }
+
+    }
+    else if (usrInput == "0")
+    {
+        break;
+    }
+    else
+    {
+        Console.WriteLine("Invalid option. Please try again.");
+    }
+
+
+}
