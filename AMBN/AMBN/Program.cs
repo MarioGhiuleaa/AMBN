@@ -134,13 +134,13 @@ while (true) {
         }
         Console.WriteLine("0. Back to options");
         Console.WriteLine("Select a movie: ");
-        string moviechoice = Console.ReadLine();
-        if (moviechoice == "0")
+        string tvshowChoice = Console.ReadLine();
+        if (tvshowChoice == "0")
         {
             Console.Clear();
             continue;
         }
-        if (int.TryParse(moviechoice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
+        if (int.TryParse(tvshowChoice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
         {
             var selectedMovie = movies[movieNumber - 1];
             Console.Clear();
@@ -171,7 +171,8 @@ while (true) {
                 }
 
             }
-            else if (likeChoice == "2") { 
+            else if (likeChoice == "2")
+            {
                 Console.Clear();
                 var actors = db.GetActorsCollection().Find(a => a.Roles.Any(r => r.EntertainmentTitle == selectedMovie.Title)).ToList();
                 Console.WriteLine($"Actors in {selectedMovie.Title}:");
@@ -254,8 +255,8 @@ while (true) {
             Console.WriteLine("0. Back");
 
             string LikeChoice = Console.ReadLine();
-            
-            if(LikeChoice == "1")
+
+            if (LikeChoice == "1")
             {
                 var currentAccount = Accounts.Find(a => a.Username == username).FirstOrDefault();
 
@@ -450,8 +451,8 @@ while (true) {
 
             if (adminchoice == "1")
             {
-                string movieChoice = "";
-                while (movieChoice != "0")
+                string tvshowChoice = "";
+                while (tvshowChoice != "0")
                 {
                     Console.WriteLine("Manage Movies");
                     Console.WriteLine("--------------------");
@@ -460,37 +461,38 @@ while (true) {
                     Console.WriteLine("3. Edit Movie");
                     Console.WriteLine("4. Delete Movie");
                     Console.WriteLine("0. Back");
-                    movieChoice = Console.ReadLine();
+                    tvshowChoice = Console.ReadLine();
 
-                    if (movieChoice == "1")
+                    if (tvshowChoice == "1")
                     {
                         try
                         {
                             Console.Clear();
-                            Movies newMovie = new Movies();
+                            Movies newTVShow = new Movies();
 
                             Console.WriteLine("Enter Movie Title");
-                            newMovie.Title = Console.ReadLine();
+                            newTVShow.Title = Console.ReadLine();
 
                             Console.WriteLine("Enter Release Year: ");
-                            newMovie.ReleaseYear = int.Parse(Console.ReadLine());
+                            newTVShow.ReleaseYear = int.Parse(Console.ReadLine());
 
                             Console.WriteLine("Enter Genre: ");
-                            newMovie.Genre = Console.ReadLine();
+                            newTVShow.Genre = Console.ReadLine();
 
                             Console.WriteLine("Enter Director: ");
-                            newMovie.Director = Console.ReadLine();
+                            newTVShow.Director = Console.ReadLine();
 
                             Console.WriteLine("Enter Duration: ");
-                            newMovie.Duration = int.Parse(Console.ReadLine());
+                            newTVShow.Duration = int.Parse(Console.ReadLine());
 
-                            db.GetMoviesCollection().InsertOne(newMovie);
+                            db.GetMoviesCollection().InsertOne(newTVShow);
                             Console.WriteLine("Movie Created Succesfully");
-                        }catch (Exception ex) { Console.WriteLine("Error Creating movie:"+ex.Message); }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error Creating movie:" + ex.Message); }
                         Console.ReadKey();
 
                     }
-                    else if (movieChoice == "2")
+                    else if (tvshowChoice == "2")
                     {
                         try
                         {
@@ -523,7 +525,7 @@ while (true) {
                         Console.WriteLine("Press any key to continue");
                         Console.ReadKey();
                     }
-                    else if (movieChoice == "3")
+                    else if (tvshowChoice == "3")
                     {
                         try
                         {
@@ -573,7 +575,8 @@ while (true) {
                         catch (Exception ex) { Console.WriteLine("Error editing movie: " + ex.Message); }
                         Console.ReadKey();
                     }
-                    else if (movieChoice == "4") {
+                    else if (tvshowChoice == "4")
+                    {
                         try
                         {
                             Console.Clear();
@@ -583,7 +586,8 @@ while (true) {
                             Console.WriteLine("Delete Movie");
                             Console.WriteLine("----------------");
 
-                            for (int i = 0; i < movies.Count; i++) { 
+                            for (int i = 0; i < movies.Count; i++)
+                            {
                                 Console.WriteLine($"{i + 1}. {movies[i].Title}");
                             }
                             Console.WriteLine("0. Back");
@@ -591,7 +595,7 @@ while (true) {
 
                             string choice = Console.ReadLine();
 
-                            if(int.TryParse(choice, out int movieNumber)&& movieNumber >= 1 && movieNumber <= movies.Count)
+                            if (int.TryParse(choice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
                             {
                                 var selectedMovie = movies[movieNumber - 1];
 
@@ -618,26 +622,453 @@ while (true) {
                                 Console.WriteLine("Invalid movie selection");
                             }
                         }
-                        catch(Exception ex) { Console.WriteLine("Erro deleting movie: "+ex.Message); }
+                        catch (Exception ex) { Console.WriteLine("Erro deleting movie: " + ex.Message); }
+                        Console.ReadKey();
+                    }
+                }
+            }
+            else if (adminchoice == "3")
+            {
+                string actorChoice = "";
+
+                while (actorChoice != "0")
+                {
+                    Console.WriteLine("Manage Actors");
+                    Console.WriteLine("--------------------");
+                    Console.WriteLine("1. Create Actor");
+                    Console.WriteLine("2. View Actors");
+                    Console.WriteLine("3. Edit Actor");
+                    Console.WriteLine("4. Delete Actor");
+                    Console.WriteLine("0. Back");
+
+                    actorChoice = Console.ReadLine();
+
+                    if (actorChoice == "1")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            Actors newActor = new Actors();
+
+                            Console.WriteLine("Enter Acotrs Name: ");
+                            newActor.Name = Console.ReadLine();
+
+                            string roleChoice = "";
+
+                            while (roleChoice != "0")
+                            {
+                                Console.WriteLine("Assign Actor to");
+                                Console.WriteLine("1. Movie");
+                                Console.WriteLine("2. Tv Show");
+                                Console.WriteLine("0. Finish");
+
+                                roleChoice = Console.ReadLine();
+
+                                if (roleChoice == "1")
+                                {
+                                    var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+
+                                    for (int i = 0; i < movies.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {movies[i].Title}");
+                                    }
+                                    Console.WriteLine("Select a movie:");
+                                    string tvshowChoice = Console.ReadLine();
+
+                                    if (int.TryParse(tvshowChoice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
+                                    {
+                                        Console.WriteLine("Enter Character Played: ");
+                                        string character = Console.ReadLine();
+
+                                        newActor.Roles.Add(new ActorRole { EntertainmentTitle = movies[movieNumber - 1].Title, CharacterPlayed = character });
+                                        Console.WriteLine("Movie role added!");
+                                    }
+
+                                }
+                                else if (roleChoice == "2")
+                                {
+                                    var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+
+                                    for (int i = 0; i < tvshows.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+                                    }
+                                    Console.WriteLine("Select a TV Show:");
+                                    string tvChoice = Console.ReadLine();
+
+                                    if (int.TryParse(tvChoice, out int tvNumber) && tvNumber >= 1 && tvNumber <= tvshows.Count)
+                                    {
+                                        Console.WriteLine("Enter Character Played: ");
+                                        string character = Console.ReadLine();
+
+                                        newActor.Roles.Add(new ActorRole { EntertainmentTitle = tvshows[tvNumber - 1].Title, CharacterPlayed = character });
+                                        Console.WriteLine("TV Show role added!");
+                                    }
+                                }
+                            }
+                            if (newActor.Roles.Count > 0)
+                            {
+                                db.GetActorsCollection().InsertOne(newActor);
+                                Console.WriteLine("Actor created successfully");
+                            }
+                            else
+                            {
+                                Console.WriteLine("Actor was not saved because no roles were added.");
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error creating actor: " + ex.Message); }
+                        Console.ReadKey();
+                    }
+                    else if (actorChoice == "2")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            var actors = db.GetActorsCollection().Find(_ => true).ToList();
+                            Console.WriteLine("All Actors");
+                            Console.WriteLine("---------------");
+
+                            if (actors.Count == 0)
+                            {
+                                Console.WriteLine("No actors found.");
+                            }
+                            else
+                            {
+                                for (int i = 0; i < actors.Count; i++)
+                                {
+                                    Console.WriteLine($"{i + 1}. {actors[i].Name}");
+
+                                    foreach (var role in actors[i].Roles)
+                                    {
+                                        Console.WriteLine($" Title: {role.EntertainmentTitle}");
+                                        Console.WriteLine($" Character Played: {role.CharacterPlayed}");
+                                    }
+                                    Console.WriteLine("----------------------");
+                                }
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error viewing actors: " + ex.Message); }
+                        Console.WriteLine("Press any key to continue.");
+                        Console.ReadKey();
+                    }
+                    else if (actorChoice == "3")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            var actors = db.GetActorsCollection().Find(_ => true).ToList();
+
+                            Console.WriteLine("Edit Actor");
+                            Console.WriteLine("----------------------");
+                            for (int i = 0; i < actors.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}. {actors[i].Name}");
+
+                            }
+                            Console.WriteLine("0. Back");
+                            Console.WriteLine("Select an actor: ");
+
+                            string choice = Console.ReadLine();
+
+                            if (int.TryParse(choice, out int actorNumber) && actorNumber >= 1 && actorNumber <= actors.Count)
+                            {
+                                var selectedActor = actors[actorNumber - 1];
+
+                                Console.WriteLine("1. Edit Name");
+                                Console.WriteLine("2. Add Movie Role");
+                                Console.WriteLine("3. Add TV Show Role");
+                                Console.WriteLine("4. Remove Role");
+
+                                string editChoice = Console.ReadLine();
+
+                                if (editChoice == "1")
+                                {
+                                    Console.WriteLine("Enter New Actor Name:");
+                                    selectedActor.Name = Console.ReadLine();
+                                }
+                                else if (editChoice == "2")
+                                {
+                                    var movies = db.GetMoviesCollection().Find(_ => true).ToList();
+
+                                    for (int i = 0; i < movies.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {movies[i].Title}");
+                                    }
+
+                                    Console.WriteLine("Select a movie:");
+                                    string tvshowChoice = Console.ReadLine();
+
+                                    if (int.TryParse(tvshowChoice, out int movieNumber) && movieNumber >= 1 && movieNumber <= movies.Count)
+                                    {
+                                        Console.WriteLine("Enter Character Played:");
+                                        string character = Console.ReadLine();
+
+                                        selectedActor.Roles.Add(new ActorRole
+                                        {
+                                            EntertainmentTitle = movies[movieNumber - 1].Title,
+                                            CharacterPlayed = character
+                                        });
+                                    }
+                                }
+                                else if (editChoice == "3")
+                                {
+                                    var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+
+                                    for (int i = 0; i < tvshows.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+                                    }
+
+                                    Console.WriteLine("Select a TV Show:");
+                                    string tvChoice = Console.ReadLine();
+
+                                    if (int.TryParse(tvChoice, out int tvNumber) && tvNumber >= 1 && tvNumber <= tvshows.Count)
+                                    {
+                                        Console.WriteLine("Enter Character Played:");
+                                        string character = Console.ReadLine();
+
+                                        selectedActor.Roles.Add(new ActorRole
+                                        {
+                                            EntertainmentTitle = tvshows[tvNumber - 1].Title,
+                                            CharacterPlayed = character
+                                        });
+                                    }
+                                }
+                                else if (editChoice == "4")
+                                {
+                                    for (int i = 0; i < selectedActor.Roles.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {selectedActor.Roles[i].EntertainmentTitle} - {selectedActor.Roles[i].CharacterPlayed}");
+                                    }
+
+                                    Console.WriteLine("Select a role to remove:");
+                                    string roleChoice = Console.ReadLine();
+
+                                    if (int.TryParse(roleChoice, out int roleNumber) && roleNumber >= 1 && roleNumber <= selectedActor.Roles.Count)
+                                    {
+                                        selectedActor.Roles.RemoveAt(roleNumber - 1);
+                                    }
+                                }
+
+                                db.GetActorsCollection().ReplaceOne(a => a.Id == selectedActor.Id, selectedActor);
+
+                                Console.WriteLine("Actor updated successfully!");
+                            }
+                            else if (choice != "0")
+                            {
+                                Console.WriteLine("Invalid actor selection.");
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error editing actor"+ex.Message); }
+                        Console.WriteLine("Press any key to continue");
+                        Console.ReadKey();
+                    }
+                }
+            }
+            if (adminchoice == "2")
+            {
+                string tvshowChoice = "";
+                while (tvshowChoice != "0")
+                {
+                    Console.WriteLine("Manage TV Show");
+                    Console.WriteLine("--------------------");
+                    Console.WriteLine("1. Create TV Show");
+                    Console.WriteLine("2. View TV Show");
+                    Console.WriteLine("3. Edit TV Show");
+                    Console.WriteLine("4. Delete TV Show");
+                    Console.WriteLine("0. Back");
+                    tvshowChoice = Console.ReadLine();
+
+                    if (tvshowChoice == "1")
+                    {
+                        try
+                        {
+                            Console.Clear();
+                            TVShows newTVShow = new TVShows();
+
+                            Console.WriteLine("Enter TV Show Title");
+                            newTVShow.Title = Console.ReadLine();
+
+                            Console.WriteLine("Enter Release Year: ");
+                            newTVShow.ReleaseYear = int.Parse(Console.ReadLine());
+
+                            Console.WriteLine("Enter Genre: ");
+                            newTVShow.Genre = Console.ReadLine();
+
+                            Console.WriteLine("Enter Number of Seasons: ");
+                            newTVShow.Seasons = int.Parse(Console.ReadLine());
+
+                            Console.WriteLine("Enter Duration: ");
+                            newTVShow.Episodes = int.Parse(Console.ReadLine());
+
+                            db.GetTVShowsCollection().InsertOne(newTVShow);
+                            Console.WriteLine("TV Show Created Succesfully");
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error Creating tv show:" + ex.Message); }
+                        Console.ReadKey();
+
+                    }
+                    else if (tvshowChoice == "2")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+                            Console.WriteLine("All TV Show");
+                            Console.WriteLine("---------------");
+
+                            if (tvshows.Count == 0)
+                            {
+                                Console.WriteLine("No tv shows found.");
+                            }
+                            else
+                            {
+                                for (int i = 0; i < tvshows.Count; i++)
+                                {
+                                    Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+                                    Console.WriteLine($"   Release Year: {tvshows[i].ReleaseYear}");
+                                    Console.WriteLine($"   Genre: {tvshows[i].Genre}");
+                                    Console.WriteLine($"   Seasons: {tvshows[i].Seasons}");
+                                    Console.WriteLine($"   Episodes: {tvshows[i].Episodes}");
+                                    Console.WriteLine("----------------");
+                                }
+                            }
+
+
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error viewing tv shows: " + ex.Message); }
+                        Console.WriteLine("Press any key to continue");
+                        Console.ReadKey();
+                    }
+                    else if (tvshowChoice == "3")
+                    {
+                        try
+                        {
+                            Console.Clear();
+                            var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+
+                            Console.WriteLine("Edit TV Show");
+                            Console.WriteLine("----------------");
+
+                            for (int i = 0; i < tvshows.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+                            }
+                            Console.WriteLine("0. Back");
+                            Console.WriteLine("Select a movie:");
+
+                            string choice = Console.ReadLine();
+
+                            if (int.TryParse(choice, out int tvNumber) && tvNumber >= 1 && tvNumber <= tvshows.Count)
+                            {
+                                var selectedTVShow = tvshows[tvNumber - 1];
+
+                                Console.WriteLine("1. Edit Title");
+                                Console.WriteLine("2. Edit Release Year");
+                                Console.WriteLine("3. Edit Genre");
+                                Console.WriteLine("4. Edit Seasons");
+                                Console.WriteLine("5. Edit Episodes");
+
+                                string editChoice = Console.ReadLine();
+
+                                if (editChoice == "1")
+                                {
+                                    Console.WriteLine("Enter New Title:");
+                                    selectedTVShow.Title = Console.ReadLine();
+                                }
+                                else if (editChoice == "2")
+                                {
+                                    Console.WriteLine("Enter New Release Year:");
+                                    selectedTVShow.ReleaseYear = int.Parse(Console.ReadLine());
+                                }
+                                else if (editChoice == "3")
+                                {
+                                    Console.WriteLine("Enter New Genre:");
+                                    selectedTVShow.Genre = Console.ReadLine();
+                                }
+                                else if (editChoice == "4")
+                                {
+                                    Console.WriteLine("Enter New Number of Seasons:");
+                                    selectedTVShow.Seasons = int.Parse(Console.ReadLine());
+                                }
+                                else if (editChoice == "5")
+                                {
+                                    Console.WriteLine("Enter New Number of Episodes:");
+                                    selectedTVShow.Episodes = int.Parse(Console.ReadLine());
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Invalid option.");
+                                }
+
+                            }
+                            else if (choice != "0")
+                            {
+                                Console.WriteLine("Invalid tvshow selection");
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error editing tvshow: " + ex.Message); }
+                        Console.ReadKey();
+                    }
+                    else if (tvshowChoice == "4")
+                    {
+                        try
+                        {
+                            Console.Clear();
+
+                            var tvshows = db.GetTVShowsCollection().Find(_ => true).ToList();
+
+                            Console.WriteLine("Delete TV Shows");
+                            Console.WriteLine("----------------");
+
+                            for (int i = 0; i < tvshows.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}. {tvshows[i].Title}");
+                            }
+                            Console.WriteLine("0. Back");
+                            Console.WriteLine("Select a movie to delete:");
+
+                            string choice = Console.ReadLine();
+
+                            if (int.TryParse(choice, out int tvNumber) && tvNumber >= 1 && tvNumber <= tvshows.Count)
+                            {
+                                var selectedTVShow = tvshows[tvNumber - 1];
+
+                                Console.WriteLine($"Sre you sure you want to delete {selectedTVShow.Title}?");
+                                Console.WriteLine("1. Yes");
+                                Console.WriteLine("2. No");
+
+                                string confirm = Console.ReadLine();
+
+                                if (confirm == "1")
+                                {
+
+
+                                    db.GetMoviesCollection().DeleteOne(m => m.Id == selectedTVShow.Id);
+                                    Console.WriteLine("Movie deleted successfully!");
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Deletion cancelled.");
+                                }
+                            }
+                            else if (choice != "0")
+                            {
+                                Console.WriteLine("Invalid movie selection");
+                            }
+                        }
+                        catch (Exception ex) { Console.WriteLine("Error deleting movie: " + ex.Message); }
                         Console.ReadKey();
                     }
                 }
             }
         }
-        string back = "";
-
-        while (back != "0")
-        {
-            Console.WriteLine("Press 0 to go back to the options.");
-            back = Console.ReadLine();
-            if (back == "0")
-            {
-                Console.Clear();
-            }
-        }
-
     }
-    else if(usrInput == "6")
+    else if (usrInput == "6")
     {
         try
         {
@@ -662,20 +1093,20 @@ while (true) {
                 Console.WriteLine("----------------------");
 
                 Console.WriteLine("Liked Movies");
-                foreach(string movie in selectedPerson.LikedMovies)
+                foreach (string movie in selectedPerson.LikedMovies)
                 {
                     Console.WriteLine(movie);
                 }
                 Console.WriteLine("----------------------");
                 Console.WriteLine("Liked TV Shows: ");
-                foreach (string tvshow in selectedPerson.LikedTVshows) 
+                foreach (string tvshow in selectedPerson.LikedTVshows)
                 {
                     Console.WriteLine(tvshow);
                 }
 
                 Console.WriteLine("----------------------");
                 Console.WriteLine("Liked Actors:");
-                foreach(string actor in selectedPerson.LikedActors)
+                foreach (string actor in selectedPerson.LikedActors)
                 {
                     Console.WriteLine(actor);
                 }
@@ -693,7 +1124,7 @@ while (true) {
                     {
                         Console.WriteLine("You cannot like yourself");
                     }
-                    else if(!currentAccount.LikedPeople.Contains(selectedPerson.Username))
+                    else if (!currentAccount.LikedPeople.Contains(selectedPerson.Username))
                     {
                         currentAccount.LikedPeople.Add(selectedPerson.Username);
                         Accounts.ReplaceOne(a => a.Id == currentAccount.Id, currentAccount);
@@ -709,7 +1140,8 @@ while (true) {
                 Console.Clear();
             }
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             Console.WriteLine("an error occured while loading people:" + ex.Message);
         }
 
@@ -722,6 +1154,4 @@ while (true) {
     {
         Console.WriteLine("Invalid option. Please try again.");
     }
-
-
 }
